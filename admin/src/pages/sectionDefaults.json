@@ -1,0 +1,64 @@
+{
+  "services": {
+    "items": [
+      {
+        "visible": true,
+        "name": "General Medicine",
+        "image": "/builtins/general.webp",
+        "summary": "Consultations for everyday illnesses and ongoing care for chronic conditions.",
+        "details": [
+          "Our physicians see patients with fever, cough and digestive problems, and provide follow-up care for diabetes and high blood pressure."
+        ]
+      },
+      {
+        "visible": true,
+        "name": "Neurology",
+        "image": "/builtins/neurology.webp",
+        "summary": "Specialist consultations for conditions affecting the brain, spine and nerves.",
+        "details": [
+          "Consultations cover recurring headaches, seizures and nerve pain. Call the hospital to confirm the visiting specialist’s schedule."
+        ]
+      },
+      {
+        "visible": true,
+        "name": "Gynaecology",
+        "image": "/builtins/maternity.webp",
+        "summary": "Care for menstrual health, pregnancy and childbirth.",
+        "details": [
+          "The team offers pregnancy check-ups, delivery care and consultations for menstrual irregularities and fertility concerns."
+        ]
+      },
+      {
+        "visible": true,
+        "name": "General Surgery",
+        "image": "/builtins/surgery.webp",
+        "summary": "Surgical consultations and care for patients who may need an operation.",
+        "details": [
+          "Surgeons assess conditions such as hernias and gallstones and discuss options, including laparoscopic surgery when appropriate."
+        ]
+      }
+    ]
+  },
+  "facilities": {
+    "items": [
+      {
+        "visible": true,
+        "title": "24/7 Ambulance",
+        "icon": "Ambulance",
+        "description": "Ambulance service is available day and night. Call the hospital to request transport."
+      },
+      {
+        "visible": true,
+        "title": "Ayushman Bharat",
+        "icon": "HeartHandshake",
+        "description": "Ask the hospital team about your eligibility and which treatments the scheme covers."
+      },
+      {
+        "visible": true,
+        "title": "Diagnostic Services",
+        "icon": "Microscope",
+        "description": "Get an ECG or blood tests at the hospital and discuss your results with your doctor."
+      }
+    ]
+  }
+}

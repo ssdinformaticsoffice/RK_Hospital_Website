@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#103449" />
+    <style>
+      .rk-loader {
+        position: fixed; inset: 0; z-index: 60; display: grid;
+        place-content: center; justify-items: center; gap: 8px;
+        background: #fff; color: #103449; font: 700 22px/1.3 system-ui, sans-serif;
+      }
+      .rk-loader small { font-size: 14px; font-weight: 500; }
+      .rk-loader span {
+        width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%;
+        border: 4px solid #def7df; border-top-color: #08763b; border-right-color: #ff7900;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .rk-loader span { animation: rk-spin .85s linear infinite; }
+      }
+      @keyframes rk-spin { to { transform: rotate(360deg); } }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" />
+    <title>RK Hospital &amp; Medical Centre | Akbarpur</title>
+  </head>
+  <body>
+    <div id="root" tabindex="-1" style="outline:none">
+      <div class="rk-loader" role="status"><span aria-hidden="true"></span>RK Hospital<small>Loading…</small></div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

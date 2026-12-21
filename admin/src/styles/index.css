@@ -1,0 +1,21 @@
+@import "tailwindcss";
+body { font-family: "Segoe UI", Arial, sans-serif; color:#103449; background:#f3f7fa }
+button { cursor:pointer }
+button:disabled { cursor:wait; opacity:.7 }
+.cover { background:linear-gradient(155deg,#072d40ed,#073e48a8 48%,#06293efe),url(/corridor.webp) center/cover }
+.wrap { width:min(1160px,92%); margin:auto }
+.primary { @apply inline-flex items-center justify-center gap-3 rounded-xl bg-emerald-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-800 }
+.eyebrow { @apply flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-700 }
+label { @apply text-sm font-semibold }
+.field { @apply mt-2 mb-6 flex items-center gap-3 rounded-xl border border-slate-300 px-4 text-slate-500 focus-within:border-emerald-700 focus-within:ring-3 focus-within:ring-emerald-100 }
+.field input { @apply min-w-0 flex-1 py-3.5 text-base text-slate-900 outline-none }
+.field svg { @apply size-5 }
+.field button { @apply py-3 }
+.panel { @apply rounded-2xl border border-white/10 bg-[#123247] p-4 shadow-sm sm:p-6 }
+.panel h2 { @apply mb-4 text-lg font-bold }
+body:has(dialog[open]) { overflow: hidden }
+
+.admin-shell { color-scheme: dark }
+.admin-shell .eyebrow { color: #6ee7b7 }
+html:has(.admin-shell), .admin-shell * { scrollbar-color: #46677b #0e2b3e; scrollbar-width: thin }
+.med-input { @apply mt-2 block w-full min-w-0 rounded-xl border border-white/20 bg-[#091f2e] px-3 py-3 text-sm font-normal focus:outline-emerald-400 }
