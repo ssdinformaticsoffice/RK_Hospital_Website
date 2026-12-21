@@ -1,13 +1,12 @@
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
 import sharp from 'sharp'
+import Media from '../models/Media.js'
+import { saveMedia, uploadRoot } from '../services/mediaStorage.js'
 import { requireAdmin } from '../middlewares/authMiddleware.js'
 import { receiveImage } from '../middlewares/uploadMiddleware.js'
 
 const router = Router()
-const root = resolve(process.env.UPLOAD_DIR || join(import.meta.dirname, '../../uploads'))
 const folders = new Set(['doctors', 'gallery', 'medicines', 'hospital'])
 const formats = new Map([['image/jpeg', 'jpeg'], ['image/png', 'png'], ['image/webp', 'webp']])
 
@@ -31,19 +30,23 @@ router.post('/api/admin/uploads/:folder', requireAdmin, checkFolder, receiveImag
     return invalid()
   }
   const { folder } = req.params
-  const dir = join(root, folder)
   const name = randomUUID() + '.webp'
-  await mkdir(dir, { recursive: true })
-  await writeFile(join(dir, name), result.data, { flag: 'wx' })
+  const src = `/uploads/${folder}/${name}`
+  await saveMedia(src, result.data)
   const { width, height } = result.info
-  res.status(201).json({ src: '/uploads/' + folder + '/' + name, width, height })
+  res.status(201).json({ src, width, height })
 })
 
-router.get('/uploads/:folder/:name', checkFolder, (req, res) => {
+router.get('/uploads/:folder/:name', checkFolder, async (req, res) => {
   const { folder, name } = req.params
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.webp$/.test(name)) return res.sendStatus(404)
+  const src = `/uploads/${folder}/${name}`
+  const media = await Media.findById(src).lean()
+  if (!media) return res.sendStatus(404)
   res.set('Cross-Origin-Resource-Policy', 'cross-origin')
-  res.sendFile(name, { root: join(root, folder), immutable: true, maxAge: '1y' })
+  res.set('Content-Type', media.contentType)
+  res.set('Cache-Control', 'public, max-age=31536000, immutable')
+  res.send(media.data)
 })
 
 export default router

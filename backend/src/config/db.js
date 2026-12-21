@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { migrateLocalMedia } from '../services/mediaStorage.js'
 
 export async function connectDB() {
   const uri = process.env.MONGODB_URI?.trim()
@@ -12,6 +13,7 @@ export async function connectDB() {
       serverSelectionTimeoutMS: 10000,
     })
     await mongoose.connection.db.command({ ping: 1 })
+    await migrateLocalMedia()
   } catch (error) {
     await mongoose.disconnect().catch(() => {})
     // Driver errors can contain connection details. Only log safe diagnostics.

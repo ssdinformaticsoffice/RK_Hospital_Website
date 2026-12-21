@@ -34,7 +34,7 @@ export default function Footer() {
   const {name,address,email,mapUrl,phone,whatsapp}=settings
   return (
     <footer className="border-t-4 border-green-500 bg-navy text-sm text-slate-200">
-      <div className="site-container grid gap-y-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr_1.2fr] lg:divide-x lg:divide-white/20">
+      <div className="site-container grid gap-y-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr_1.2fr]">
         <div className="sm:pr-6">
           <HospitalLogo dark />
           <p className="mt-4 max-w-xs leading-relaxed">
