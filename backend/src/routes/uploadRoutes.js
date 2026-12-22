@@ -41,12 +41,12 @@ router.get('/uploads/:folder/:name', checkFolder, async (req, res) => {
   const { folder, name } = req.params
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.webp$/.test(name)) return res.sendStatus(404)
   const src = `/uploads/${folder}/${name}`
-  const media = await Media.findById(src).lean()
+  const media = await Media.findById(src).select('data contentType')
   if (!media) return res.sendStatus(404)
   res.set('Cross-Origin-Resource-Policy', 'cross-origin')
   res.set('Content-Type', media.contentType)
   res.set('Cache-Control', 'public, max-age=31536000, immutable')
-  res.send(media.data)
+  res.send(Buffer.from(media.data))
 })
 
 export default router
