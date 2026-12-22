@@ -59,7 +59,7 @@ export default function Navbar() {
           </a>
         </div>
       </div>
-      <header className="sticky top-0 z-30 max-h-dvh overflow-y-auto shadow-sm border-b border-line bg-white" onKeyDown={event => {
+      <header className="sticky top-0 z-30 shadow-sm border-b border-line bg-white" onKeyDown={event => {
         if (open && event.key === 'Escape') {
           setOpen(false)
           toggle.current?.focus()
@@ -82,7 +82,7 @@ export default function Navbar() {
             </button>
           </div>
           <nav id="main-navigation" aria-label="Main" className={
-            (open ? 'flex' : 'hidden') + ' w-full flex-col border-t border-line py-2 lg:flex lg:w-auto lg:flex-row lg:gap-5 lg:border-0 xl:gap-8'
+            (open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-6rem)] flex-col overflow-y-auto border-t border-line bg-white px-5 py-2 shadow-lg lg:static lg:z-auto lg:max-h-none lg:w-auto lg:flex lg:flex-row lg:gap-5 lg:overflow-visible lg:border-0 lg:bg-transparent lg:px-0 lg:shadow-none xl:gap-8'
           }>
             {links.map(([label, path]) => (
               <NavLink key={path} to={path} onClick={() => setOpen(false)}
