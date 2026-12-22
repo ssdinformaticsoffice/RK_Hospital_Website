@@ -1,7 +1,11 @@
 import axios from 'axios'
 
+const localDev = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+const apiBase = import.meta.env.VITE_API_URL ||
+  (localDev ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
+
 export const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '') + '/admin',
+  baseURL: apiBase.replace(/\/+$/, '') + '/admin',
   timeout: 12000,
 })
 api.interceptors.request.use(config => {
