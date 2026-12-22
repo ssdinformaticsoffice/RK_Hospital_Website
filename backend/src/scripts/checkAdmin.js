@@ -39,9 +39,9 @@ async function check() {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   })
-  const cookie = login.headers.get('set-cookie')?.split(';')[0]
-  if (!cookie?.startsWith('rk_admin=')) throw new Error('Missing login cookie')
-  const headers = { cookie }
+  const token = (await login.json()).token
+  if (typeof token !== 'string' || !token) throw new Error('Missing login token')
+  const headers = { authorization: 'Bearer ' + token }
   try {
     const me = await request('admin/me', 200, { headers })
     if ((await me.json()).admin?.email !== email) throw new Error('Account mismatch')

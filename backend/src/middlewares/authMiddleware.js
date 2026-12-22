@@ -1,9 +1,10 @@
 import Admin from '../models/Admin.js'
-import { cookieName, verifyToken } from '../utils/generateToken.js'
+import { verifyToken } from '../utils/generateToken.js'
 
 export async function requireAdmin(req, res, next) {
   const deny = () => res.status(401).json({ error: 'Please sign in' })
-  const token = req.cookies?.[cookieName]
+  const authorization = req.get('Authorization') || ''
+  const token = /^Bearer\s+\S+$/i.test(authorization) ? authorization.slice(7).trim() : null
   if (!token) return deny()
   let claims
   try {

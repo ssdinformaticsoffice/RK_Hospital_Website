@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit'
 import { login, logout, changePassword } from '../controllers/authController.js'
 import { requireAdmin } from '../middlewares/authMiddleware.js'
 import { validateLogin } from '../validators/authValidator.js'
+import { isAllowedOrigin } from '../utils/originPolicy.js'
 
 const router = Router()
 const loginLimit = rateLimit({
@@ -14,7 +15,7 @@ const loginLimit = rateLimit({
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store')
   const origin = req.get('Origin')
-  if (origin && origin !== process.env.ADMIN_ORIGIN?.replace(/\/$/, '')) {
+  if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ error: 'Admin origin required' })
   }
   next()
