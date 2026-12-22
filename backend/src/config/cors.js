@@ -1,14 +1,21 @@
-const allowed = new Set(
-  [process.env.FRONTEND_ORIGIN, process.env.ADMIN_ORIGIN]
-    .filter(Boolean)
-    .map(value => new URL(value).origin)
-)
+
+import cors from 'cors'
+
+const allowedOrigins = [
+  'https://rk-hospital-admin-z84s.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:5174'
+]
 
 export const corsOptions = {
-  credentials: true,
-  origin(origin, callback) {
-    if (!origin) return callback(null, false)
-    if (allowed.has(origin)) return callback(null, true)
-    callback(Object.assign(new Error('Origin not allowed'), { status: 403 }))
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+
+    return callback(new Error(`CORS blocked: ${origin}`))
   },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }

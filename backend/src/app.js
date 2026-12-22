@@ -19,15 +19,17 @@ import { corsOptions } from './config/cors.js'
 import { handleError, notFound } from './middlewares/errorMiddleware.js'
 
 const app = express()
+
 app.use(helmet())
 app.use(cors(corsOptions))
+
 app.use('/api', rateLimit({
   windowMs: 60_000,
   limit: 120,
   standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many requests. Try again later.' },
+  legacyHeaders: false
 }))
+
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
 app.use('/api/admin', authRoutes)
