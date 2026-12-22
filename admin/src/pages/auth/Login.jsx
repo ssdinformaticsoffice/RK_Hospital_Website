@@ -14,13 +14,15 @@ export default function Login({ onLogin, notice }) {
     setBusy(true)
     setError('')
     try {
-      await api.post('/login', {email:email.value.trim(), password:password.value})
+      const {token} = await api.post('/login', {email:email.value.trim(), password:password.value})
+      sessionStorage.setItem('rk_admin_token', token)
       const result = await api.get('/me')
       onLogin(result.admin)
     } catch (e) {
+      sessionStorage.removeItem('rk_admin_token')
       const status = e.response?.status
       setError(status === 429 ? 'Too many attempts. Please try again in 15 minutes.' :
-        e.config?.url === '/me' ? 'Session could not be confirmed. Check your browser cookies.' :
+        e.config?.url === '/me' ? 'Session could not be confirmed. Please sign in again.' :
         [400,401].includes(status) ? 'Check your email and password.' : 'Sign-in unavailable. Please try again.')
     } finally { setBusy(false) }
   }

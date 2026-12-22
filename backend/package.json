@@ -7,12 +7,10 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "admin:create": "node src/scripts/createAdmin.js",
-    "admin:check": "node src/scripts/checkAdmin.js",
-    "test": "node --test"
+    "admin:check": "node src/scripts/checkAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "*",
-    "cookie-parser": "*",
     "cors": "*",
     "dotenv": "*",
     "express": "*",

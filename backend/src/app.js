@@ -1,5 +1,4 @@
 import express from 'express'
-import cookieParser from 'cookie-parser'
 import authRoutes from './routes/authRoutes.js'
 import enquiryRoutes from './routes/enquiryRoutes.js'
 import contentRoutes from './routes/contentRoutes.js'
@@ -31,7 +30,6 @@ app.use('/api', rateLimit({
 }))
 
 app.use(express.json({ limit: '100kb' }))
-app.use(cookieParser())
 app.use('/api/admin', authRoutes)
 app.use('/api', enquiryRoutes)
 app.use('/api', contentRoutes)

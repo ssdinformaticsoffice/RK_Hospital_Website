@@ -31,6 +31,7 @@ export default function App() {
     }).catch(e => setState(e.response?.status === 401 ? 'ready' : 'offline'))
   }, [])
   function signOut(message='') {
+    sessionStorage.removeItem('rk_admin_token')
     setNotice(message)
     setAdmin(null)
   }
