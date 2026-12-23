@@ -13,7 +13,7 @@ import Records from './pages/Records'
 import { sections } from './components/common/Sidebar'
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { api } from './services/api'
+import { api, setAuthToken } from './services/api'
 import Login from './pages/auth/Login'
 import Dashboard from './pages/Dashboard'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -31,7 +31,7 @@ export default function App() {
     }).catch(e => setState(e.response?.status === 401 ? 'ready' : 'offline'))
   }, [])
   function signOut(message='') {
-    sessionStorage.removeItem('rk_admin_token')
+    setAuthToken(null)
     setNotice(message)
     setAdmin(null)
   }

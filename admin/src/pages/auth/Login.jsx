@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Mail, LockKeyhole, Eye, EyeOff, ArrowRight, ShieldCheck } from 'lucide-react'
 import Brand from '../../components/common/Brand'
-import { api } from '../../services/api'
+import { api, setAuthToken } from '../../services/api'
 
 export default function Login({ onLogin, notice }) {
   const [show,setShow] = useState(false)
@@ -15,11 +15,11 @@ export default function Login({ onLogin, notice }) {
     setError('')
     try {
       const {token} = await api.post('/login', {email:email.value.trim(), password:password.value})
-      sessionStorage.setItem('rk_admin_token', token)
+      setAuthToken(token)
       const result = await api.get('/me')
       onLogin(result.admin)
     } catch (e) {
-      sessionStorage.removeItem('rk_admin_token')
+      setAuthToken(null)
       const status = e.response?.status
       setError(status === 429 ? 'Too many attempts. Please try again in 15 minutes.' :
         e.config?.url === '/me' ? 'Session could not be confirmed. Please sign in again.' :

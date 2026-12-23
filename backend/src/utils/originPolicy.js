@@ -9,7 +9,7 @@ export function isAllowedOrigin(value) {
   try {
     const origin = new URL(value)
     if (allowed.has(origin.origin)) return true
-    return process.env.NODE_ENV !== 'production' && origin.protocol === 'http:' &&
+    return origin.protocol === 'http:' &&
       ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname)
   } catch {
     return false
