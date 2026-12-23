@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Search, Phone, Mail } from 'lucide-react'
 import { api } from '../services/api'
+import { notify } from '../services/notifications'
 
 const labels = {new:'New', in_progress:'In progress', resolved:'Resolved'}
 const colors = {new:'bg-sky-400/15 text-sky-200', in_progress:'bg-amber-400/15 text-amber-200', resolved:'bg-emerald-400/15 text-emerald-200'}
@@ -19,6 +20,7 @@ function Details({item, saved}) {
       saved()
     } catch {
       setError('Unable to update status. Please retry.')
+      notify.error('Unable to update enquiry status. Please retry.')
       setBusy(false)
     }
   }
@@ -44,7 +46,6 @@ export default function Enquiries() {
   const [data,setData] = useState(null)
   const [open,setOpen] = useState(null)
   const [error,setError] = useState(false)
-  const [notice,setNotice] = useState('')
   useEffect(()=>{
     const controller = new AbortController()
     setError(false)
@@ -58,7 +59,7 @@ export default function Enquiries() {
     return ()=>controller.abort()
   },[params])
   function change(values,message='') {
-    setNotice(message)
+    if(message) notify.success(message)
     setParams({...params,...values})
   }
   return <main className="wrap py-9">
@@ -74,7 +75,6 @@ export default function Enquiries() {
         <button className="primary"><Search size={16}/>Search</button>
         <button type="button" className="text-sm text-emerald-200" onClick={()=>{setQuery('');change({page:1,q:'',status:undefined})}}>Reset</button>
       </form>
-      {notice && <p role="status" className="mt-4 text-emerald-200">{notice}</p>}
       <div className="mt-6 text-sm">
         {error ? <p role="alert">Could not load enquiries. <button className="underline" onClick={()=>change({})}>Retry</button></p> :
           !data ? <p role="status">Loading enquiries...</p> : !data.total ? <p>No matching enquiries.</p> : <>

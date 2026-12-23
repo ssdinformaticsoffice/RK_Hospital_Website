@@ -1,7 +1,20 @@
 import jwt from 'jsonwebtoken'
 
-const ttl = 8 * 60 * 60
-const options = { issuer: 'rk-hospital', audience: 'rk-admin' }
+const defaultTtl = 8 * 60 * 60
+
+function expiresIn() {
+  const value = process.env.JWT_EXPIRES_IN?.trim()
+  if (!value) return defaultTtl
+  return /^\d+$/.test(value) ? Number(value) : value
+}
+
+function tokenOptions() {
+  return {
+    issuer: process.env.JWT_ISSUER?.trim() || 'rk-hospital',
+    audience: process.env.JWT_AUDIENCE?.trim() || 'rk-admin',
+  }
+}
+
 function secret() {
   const value = process.env.JWT_SECRET
   if (!value || value.length < 32) throw new Error('JWT_SECRET is missing or too short')
@@ -10,10 +23,10 @@ function secret() {
 
 export function generateToken(id, sessionId) {
   return jwt.sign({}, secret(), {
-    ...options, algorithm: 'HS256', subject: String(id), jwtid: sessionId, expiresIn: ttl,
+    ...tokenOptions(), algorithm: 'HS256', subject: String(id), jwtid: sessionId, expiresIn: expiresIn(),
   })
 }
 
 export function verifyToken(token) {
-  return jwt.verify(token, secret(), { ...options, algorithms: ['HS256'] })
+  return jwt.verify(token, secret(), { ...tokenOptions(), algorithms: ['HS256'] })
 }

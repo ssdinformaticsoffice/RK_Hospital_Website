@@ -2,7 +2,8 @@ import 'dotenv/config'
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 
-const base = 'http://127.0.0.1:' + Number(process.env.PORT || 5000) + '/api/'
+const origin = process.env.BACKEND_URL?.trim().replace(/\/+$/, '') || ('http://127.0.0.1:' + Number(process.env.PORT || 5000))
+const base = origin + '/api/'
 
 async function request(path, expected, options = {}) {
   const response = await fetch(base + path, {
@@ -15,7 +16,8 @@ async function request(path, expected, options = {}) {
 }
 
 async function check() {
-  await request('health', 200)
+  const health = await fetch(origin + '/', { redirect: 'error', signal: AbortSignal.timeout(12000) })
+  if (health.status !== 200) throw new Error('/ returned HTTP ' + health.status)
   if (!process.stdin.isTTY) throw new Error('Use an interactive terminal')
   let hidden = false
   const output = new Writable({

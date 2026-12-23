@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Archive, Eye, EyeOff, Pencil, Plus, Tags } from 'lucide-react'
 import { api } from '../../services/api'
+import { notify } from '../../services/notifications'
 
 const input = 'mt-2 block w-full rounded-xl border border-white/20 bg-[#091f2e] px-3 py-3 font-normal focus:outline-emerald-400'
 const action = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2.5 text-sm hover:bg-white/10'
@@ -12,7 +13,6 @@ export default function CategoryManagement() {
   const [editor,setEditor] = useState(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
-  const [notice,setNotice] = useState('')
   const modal = useRef(null)
 
   useEffect(()=>{
@@ -31,7 +31,6 @@ export default function CategoryManagement() {
 
   function open(item,archive=false) {
     setError('')
-    setNotice('')
     setEditor({item,archive})
   }
 
@@ -39,7 +38,6 @@ export default function CategoryManagement() {
     if(busy) return
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       if(!changes) await api.delete('/categories/'+item._id)
       else if(item._id) await api.patch('/categories/'+item._id,changes)
@@ -48,12 +46,14 @@ export default function CategoryManagement() {
         modal.current.close()
         setEditor(null)
       }
-      setNotice(!changes?'Category archived.':item._id?'Category updated.':'Category added.')
+      notify.success(!changes?'Category archived.':item._id?'Category updated.':'Category added.')
       reload(n=>n+1)
     } catch(e) {
-      setError(e.response?.status===409?'This category name already exists.':
+      const message=e.response?.status===409?'This category name already exists.':
         e.response?.status===404?'Category no longer exists. Refresh the page.':
-        'Unable to save. Check the details and try again.')
+        'Unable to save. Check the details and try again.'
+      setError(message)
+      notify.error(message)
     } finally { setBusy(false) }
   }
 
@@ -74,7 +74,6 @@ export default function CategoryManagement() {
       <button className="primary" disabled={!items || busy} onClick={()=>open(blank)}><Plus size={18}/>Add category</button>
     </div>
     <section className="panel">
-      {notice && <p role="status" className="mb-4 text-emerald-200">{notice}</p>}
       {!editor && error && <p role="alert" className="text-rose-200 mb-3">{error} <button className="underline" onClick={()=>reload(n=>n+1)}>Reload</button></p>}
       {!items ? !error && <p role="status">Loading categories...</p> : !items.length ?
         <div className="py-10 text-center"><Tags className="mx-auto mb-3 text-emerald-300"/>No categories yet.</div> :

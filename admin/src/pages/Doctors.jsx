@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus, Stethoscope, Trash2, Pencil, Clock } from 'lucide-react'
 import { api } from '../services/api'
+import { notify } from '../services/notifications'
 import { useResource } from './medical/useResource'
 
 const imageUrl = path => new URL(path,new URL(api.defaults.baseURL,location.origin)).href
@@ -68,7 +69,9 @@ function DoctorDialog({doctor,remove,close,saved}) {
       } else await api.post('/doctors',data)
       saved(doctor._id?'Doctor updated.':'Doctor added.')
     } catch(e) {
-      setError(e.response?.data?.error || 'Could not save changes. Please retry.')
+      const message=e.response?.data?.error || 'Could not save changes. Please retry.'
+      setError(message)
+      notify.error(message)
       setBusy(false)
     }
   }
@@ -107,21 +110,19 @@ export default function Doctors() {
   const {data,loading,refresh}=useResource('/doctors')
   const [editor,setEditor]=useState(null)
   const [busy,setBusy]=useState(false)
-  const [notice,setNotice]=useState('')
   const [error,setError]=useState('')
   function saved(message) {
     setEditor(null)
-    setNotice(message)
+    notify.success(message)
     setError('')
     refresh()
   }
   async function toggle(doctor) {
     setBusy(true)
-    setNotice('')
     try {
       await api.patch('/doctors/'+doctor._id,{visible:!doctor.visible})
       saved(doctor.visible?'Doctor hidden.':'Doctor published.')
-    } catch {setError('Could not change visibility. Please retry.')}
+    } catch {setError('Could not change visibility. Please retry.');notify.error('Could not change visibility. Please retry.')}
     finally {setBusy(false)}
   }
   return <main className="wrap py-9">
@@ -129,7 +130,6 @@ export default function Doctors() {
       <div><div className="eyebrow">Hospital</div><h1 className="mt-1 text-3xl font-bold">Doctors</h1></div>
       <button className="primary" disabled={!data||busy} onClick={()=>setEditor({doctor:{}})}><Plus size={18}/>Add doctor</button>
     </div>
-    {notice && <p className="mb-4 text-emerald-200" role="status">{notice}</p>}
     {error && <p className="mb-4 text-rose-200" role="alert">{error}</p>}
     {!data?loading:!data.items.length?<p className="panel">No doctors added yet.</p>:
       <div className="grid gap-5 xl:grid-cols-2">

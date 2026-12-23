@@ -1,7 +1,6 @@
 import { isAllowedOrigin } from '../utils/originPolicy.js'
 
 export const corsOptions = {
-  credentials: false,
   origin(origin, callback) {
     if (!origin) return callback(null, false)
     if (isAllowedOrigin(origin)) return callback(null, true)

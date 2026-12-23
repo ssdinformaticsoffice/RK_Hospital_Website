@@ -1,6 +1,4 @@
-const localDev = ['localhost', '127.0.0.1'].includes(window.location.hostname)
-export const api = (import.meta.env.VITE_API_URL ||
-  (localDev ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')).replace(/\/$/, '')
+export const api = (import.meta.env.VITE_API_URL?.trim() || '/api').replace(/\/+$/, '')
 
 export async function getJSON(path, signal, timeout = 15000) {
   const controller = new AbortController()

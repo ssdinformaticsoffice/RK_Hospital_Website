@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { RefreshCw, Pill, PackageOpen, Clock3, TriangleAlert, CalendarCheck } from 'lucide-react'
 
 import { api } from '../services/api'
+import { notify } from '../services/notifications'
 
 const reminders = {empty:'No active medicines', never_reviewed:'First review pending', current:'Review complete',
   due_tomorrow:'Review due tomorrow', due_today:'Review due today', overdue:'Review overdue'}
@@ -18,7 +19,7 @@ export default function Dashboard() {
     setBusy(true)
     setError('')
     try { setData(await api.get('/dashboard/stats')) }
-    catch { setError('Could not refresh dashboard data. Try again.') }
+    catch { setError('Could not refresh dashboard data. Try again.'); notify.error('Could not refresh dashboard data. Try again.') }
     finally { setBusy(false) }
   }
   useEffect(() => { refresh() }, [])

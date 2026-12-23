@@ -9,18 +9,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "lucide-react": "*",
     "react": "*",
     "react-dom": "*",
-    "react-router-dom": "*",
-    "axios": "*",
-    "gsap": "*",
-    "lucide-react": "*",
-    "react-toastify": "*"
+    "react-router-dom": "*"
   },
   "devDependencies": {
-    "vite": "*",
+    "@tailwindcss/vite": "*",
     "@vitejs/plugin-react": "*",
     "tailwindcss": "*",
-    "@tailwindcss/vite": "*"
+    "vite": "*"
   }
 }

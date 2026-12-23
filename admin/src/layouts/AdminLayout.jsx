@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Menu, PanelLeftClose, PanelLeftOpen, LogOut } from 'lucide-react'
 import Sidebar from '../components/common/Sidebar'
 import { api } from '../services/api'
+import { notify } from '../services/notifications'
 
 export default function AdminLayout({admin,onLogout}) {
   const [compact,setCompact] = useState(() => localStorage.getItem('rk.sidebar') === 'compact')
@@ -25,7 +26,7 @@ export default function AdminLayout({admin,onLogout}) {
     confirmation.current.close()
     setPending(true)
     try { await api.post('/logout'); onLogout() }
-    catch { setError('Sign out failed. Please retry.'); setPending(false) }
+    catch { setError('Sign out failed. Please retry.'); notify.error('Sign out failed. Please retry.'); setPending(false) }
   }
   function toggle() {
     localStorage.setItem('rk.sidebar',compact?'full':'compact')

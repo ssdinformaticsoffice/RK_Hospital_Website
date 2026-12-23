@@ -42,7 +42,7 @@ app.use('/api', medicineRoutes)
 app.use('/api', dashboardRoutes)
 app.use('/api', settingsRoutes)
 
-app.get('/api/health', (req, res) => {
+app.get('/', (req, res) => {
   const connected = mongoose.connection.readyState === 1
   res.set('Cache-Control', 'no-store').status(connected ? 200 : 503)
     .json({ status: connected ? 'ok' : 'unavailable' })

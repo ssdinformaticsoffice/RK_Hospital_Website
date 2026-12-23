@@ -1,4 +1,4 @@
-   import { validPassword } from '../validators/authValidator.js'
+import { validPassword } from '../validators/authValidator.js'
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'node:crypto'
 import Admin from '../models/Admin.js'

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../services/api'
+import { notify } from '../../services/notifications'
 
 export const imageUrl = path => new URL(path, new URL(api.defaults.baseURL, location.origin)).href
 export const today = () => new Date(Date.now()+330*60000).toISOString().slice(0,10)
@@ -54,7 +55,9 @@ export default function MedicineForm({item,categories,close,saved}) {
       } else await api.post('/medicines',data)
       saved(item.id?'Medicine updated.':'Medicine added.')
     } catch(e) {
-      setError(e.response?.data?.error || 'Could not save. Check your connection and try again.')
+      const message=e.response?.data?.error || 'Could not save. Check your connection and try again.'
+      setError(message)
+      notify.error(message)
       setBusy(false)
     }
   }

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Pill, Plus, Pencil } from 'lucide-react'
 import MedicineForm, { imageUrl, today } from '../../components/medicine/MedicineForm'
 import { api } from '../../services/api'
+import { notify } from '../../services/notifications'
 
 const money = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 export default function MedicineList() {
@@ -12,7 +13,6 @@ export default function MedicineList() {
   const [quick,setQuick] = useState(null)
   const [editor,setEditor] = useState(null)
   const [error,setError] = useState(false)
-  const [notice,setNotice] = useState('')
   const [query,setQuery] = useState('')
   const [category,setCategory] = useState('')
   const [status,setStatus] = useState('')
@@ -42,7 +42,7 @@ export default function MedicineList() {
   function saved(message) {
     setQuick(null)
     setEditor(null)
-    setNotice(message)
+    notify.success(message)
     reload(n=>n+1)
   }
   return <main className="wrap py-9">
@@ -52,7 +52,6 @@ export default function MedicineList() {
         <Link className="primary" to="/categories">Create a category first</Link>}
     </div>
     <section className="panel">
-      {notice && <p role="status" className="text-emerald-200 mb-3">{notice}</p>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr]" onChange={()=>setPage(1)}>
         <input type="search" className="med-input sm:col-span-2 xl:col-span-1" aria-label="Search medicines" placeholder="Search name, brand, manufacturer or composition" value={query} onChange={e=>setQuery(e.target.value)}/>
         <select className="med-input" aria-label="Filter category" value={category} onChange={e=>setCategory(e.target.value)}>
