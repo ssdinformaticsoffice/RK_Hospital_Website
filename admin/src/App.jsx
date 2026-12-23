@@ -17,11 +17,13 @@ import { api } from './services/api'
 import Login from './pages/auth/Login'
 import Dashboard from './pages/Dashboard'
 import ProtectedRoute from './routes/ProtectedRoute'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import { notify } from './services/notifications'
 
 const pages = { 'change-password': ChangePassword, services: SectionEditor, facilities: SectionEditor, settings: Settings, gallery: GalleryManagement, doctors: Doctors, pharmacy: PharmacyDetails, 'catalogue-reviews': WeeklyReviews, medicines: Medicines, enquiries: Enquiries, categories: Categories }
 
 export default function App() {
-  const [notice,setNotice] = useState('')
   const [admin, setAdmin] = useState(null)
   const [state, setState] = useState('loading')
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function App() {
   }, [])
   function signOut(message='') {
     sessionStorage.removeItem('rk_admin_token')
-    setNotice(message)
+    if(message) notify.success(message)
     setAdmin(null)
   }
   useEffect(()=>{
@@ -55,7 +57,7 @@ export default function App() {
     {state === 'loading' ? 'Checking your session…' : <>Unable to reach the admin service.<button className="primary" onClick={() => location.reload()}>Retry</button></>}
   </main>
   return <BrowserRouter><Routes>
-    <Route path="/login" element={admin ? <Navigate replace to="/dashboard"/> : <Login notice={notice} onLogin={setAdmin}/>}/>
+    <Route path="/login" element={admin ? <Navigate replace to="/dashboard"/> : <Login onLogin={setAdmin}/>}/>
     <Route element={<ProtectedRoute admin={admin}/>}>
       <Route element={<AdminLayout admin={admin} onLogout={()=>signOut()}/>}>
         <Route path="/dashboard" element={<Dashboard/>}/>
@@ -66,6 +68,6 @@ export default function App() {
       </Route>
     </Route>
     <Route path="*" element={<Navigate replace to={admin ? '/dashboard' : '/login'}/>}/>
-  </Routes></BrowserRouter>
+  </Routes><ToastContainer position="top-right" autoClose={3500} newestOnTop closeOnClick pauseOnFocusLoss draggable theme="dark"/></BrowserRouter>
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../services/api'
 import { useResource, timestamp } from './useResource'
+import { notify } from '../../services/notifications'
 
 const fields = [
   ['licence','Pharmacy licence number',160],
@@ -13,11 +14,9 @@ export default function PharmacyDetails() {
   const {data,refresh,loading} = useResource('/pharmacy')
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
-  const [notice,setNotice] = useState('')
   async function save(event) {
     event.preventDefault()
     if(busy)return
-    setNotice('')
     const form = new FormData(event.currentTarget)
     const pharmacy = Object.fromEntries(fields.map(([key])=>[key,form.get(key).trim()]))
     if(Object.values(pharmacy).some(value=>!value))return setError('Fill in all four fields.')
@@ -26,18 +25,18 @@ export default function PharmacyDetails() {
     setError('')
     try {
       await api.put('/pharmacy',{action,pharmacy})
-      setNotice(action==='publish'?'Pharmacy details published.':'Draft saved. Published details are unchanged.')
+      notify.success(action==='publish'?'Pharmacy details published.':'Draft saved. Published details are unchanged.')
       refresh()
     } catch {
       setError('Could not save pharmacy details. Please try again.')
+      notify.error('Could not save pharmacy details. Please try again.')
     } finally { setBusy(false) }
   }
   return <main className="wrap py-9">
     <div className="eyebrow">Medical store</div>
     <h1 className="mt-1 mb-6 text-3xl font-bold">Pharmacy details</h1>
-    {notice && <p className="text-emerald-200 mb-4" role="status">{notice}</p>}
     {!data?loading:<div className="grid gap-5 xl:grid-cols-[3fr_2fr] items-start">
-      <form className="panel" onSubmit={save} onChange={()=>setNotice('')}>
+      <form className="panel" onSubmit={save}>
         <h2>{data.draft?'Edit saved draft':'Edit details'}</h2>
         <fieldset className="space-y-4" disabled={busy}>
           {fields.map(([key,label,max])=>{

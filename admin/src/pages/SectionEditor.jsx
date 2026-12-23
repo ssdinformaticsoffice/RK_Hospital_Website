@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { api } from '../services/api'
 import { useResource, timestamp } from './medical/useResource'
 import defaults from './sectionDefaults.json'
+import { notify } from '../services/notifications'
 
 function Editor({section,data,refresh}) {
   const service=section.path==='services'
@@ -56,9 +57,12 @@ function Editor({section,data,refresh}) {
         content.items.push(item)
       }
       await api.put('/content/'+section.path,{action,content})
+      notify.success(action==='publish'?'Changes published.':'Draft saved.')
       refresh(action)
     } catch(e) {
-      setError(e.response?.data?.error || e.message)
+      const message=e.response?.data?.error || e.message
+      setError(message)
+      notify.error(message)
       setBusy(false)
     }
   }

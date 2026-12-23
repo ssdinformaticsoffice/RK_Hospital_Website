@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { api } from '../services/api'
 import { useResource, timestamp } from './medical/useResource'
+import { notify } from '../services/notifications'
 
 const fields = [
   ['name','Hospital name',150], ['phone','Phone',13,'tel'],
@@ -53,8 +54,10 @@ function SettingsForm({initial,saved}) {
       saved(action)
     } catch(e) {
       const details=e.response?.data
-      setError(details?.fields?.length ? 'Check these fields: '+details.fields.join(', ') :
-        details?.error || 'Unable to save settings. Please retry.')
+      const message=details?.fields?.length ? 'Check these fields: '+details.fields.join(', ') :
+        details?.error || 'Unable to save settings. Please retry.'
+      setError(message)
+      notify.error(message)
     } finally {setBusy(false)}
   }
   return <form onSubmit={submit} className="panel min-w-0">
@@ -83,15 +86,13 @@ function SettingsForm({initial,saved}) {
 
 export default function Settings(){
   const {data,loading,refresh}=useResource('/settings')
-  const [message,setMessage]=useState('')
   function saved(action){
-    setMessage(action==='publish'?'Website settings published.':'Draft saved. Published settings are unchanged.')
+    notify.success(action==='publish'?'Website settings published.':'Draft saved. Published settings are unchanged.')
     refresh()
   }
   return <main className="wrap py-9">
     <div className="eyebrow">Hospital</div>
     <h1 className="mt-1 mb-6 text-3xl font-bold">Website settings</h1>
-    {message && <p role="status" className="text-emerald-200 mb-4">{message}</p>}
     {!data?loading:<div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
       <SettingsForm initial={data.draft||data.published||{name:'RK Hospital & Medical Centre',phone:'9170426075',address:'Jalalpur Road, Sadarpur, Akbarpur, Ambedkar Nagar, Uttar Pradesh'}} saved={saved}/>
       <aside className="panel min-w-0"><h2>Published settings</h2>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Plus, Trash2, Pencil } from 'lucide-react'
 import { api } from '../services/api'
 import { useResource } from './medical/useResource'
+import { notify } from '../services/notifications'
 
 const imageUrl = path => new URL(path,new URL(api.defaults.baseURL,location.origin)).href
 const button = 'inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10'
@@ -69,7 +70,9 @@ function ImageDialog({item,remove,close,saved}) {
       } else await api.post('/gallery',data)
       saved(item._id?'Image updated.':'Image added.')
     } catch(e) {
-      setError(e.response?.data?.error || 'Could not save changes. Please retry.')
+      const message=e.response?.data?.error || 'Could not save changes. Please retry.'
+      setError(message)
+      notify.error(message)
       setBusy(false)
     }
   }
@@ -105,21 +108,19 @@ export default function GalleryManagement() {
   const {data,loading,refresh}=useResource('/gallery')
   const [editor,setEditor]=useState(null)
   const [busy,setBusy]=useState(false)
-  const [notice,setNotice]=useState('')
   const [error,setError]=useState('')
   function saved(message) {
     setEditor(null)
-    setNotice(message)
+    notify.success(message)
     setError('')
     refresh()
   }
   async function toggle(item) {
     setBusy(true)
-    setNotice('')
     try {
       await api.patch('/gallery/'+item._id,{visible:!item.visible})
       saved(item.visible?'Image hidden.':'Image published.')
-    } catch {setError('Could not change visibility. Please retry.')}
+    } catch {setError('Could not change visibility. Please retry.');notify.error('Could not change visibility. Please retry.')}
     finally {setBusy(false)}
   }
   const categories=new Set(['Facilities','Consultations','Surgery',...(data?.items||[]).map(i=>i.category)])
@@ -129,7 +130,6 @@ export default function GalleryManagement() {
       <button className="primary" disabled={!data||busy} onClick={()=>setEditor({item:{}})}><Plus size={18}/>Add image</button>
     </div>
     <datalist id="gallery-categories">{[...categories].map(c=><option key={c} value={c}/>)}</datalist>
-    {notice && <p className="mb-4 text-emerald-200" role="status">{notice}</p>}
     {error && <p className="mb-4 text-rose-200" role="alert">{error}</p>}
     {!data?loading:!data.items.length?<p className="panel">No gallery images yet.</p>:
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../services/api'
+import { notify } from '../../services/notifications'
 import { useResource, timestamp } from './useResource'
 
 const labels = { empty:'No active medicines',never_reviewed:'First review pending',current:'Review complete',
@@ -12,28 +13,27 @@ export default function WeeklyReviews() {
   const [prices,setPrices] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
-  const [notice,setNotice] = useState('')
   const review=data?.weeklyReview
   async function confirm(event) {
     event.preventDefault()
     if(!stock || !prices || busy)return
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       await api.post('/catalogue-reviews',{stockChecked:stock,pricesChecked:prices})
       setStock(false)
       setPrices(false)
-      setNotice('Weekly review recorded.')
+      notify.success('Weekly review recorded.')
       refresh()
     } catch(e) {
-      setError(e.response?.data?.error || 'Could not confirm the review. Check the review history before retrying.')
+      const message=e.response?.data?.error || 'Could not confirm the review. Check the review history before retrying.'
+      setError(message)
+      notify.error(message)
     } finally { setBusy(false) }
   }
   return <main className="wrap py-9">
     <div className="eyebrow">Medical store</div>
     <h1 className="mt-1 mb-6 text-3xl font-bold">Weekly reviews</h1>
-    {notice && <p role="status" className="mb-4 text-emerald-200">{notice}</p>}
     {!data?loading:<div className="grid items-start gap-5 xl:grid-cols-2">
       <section className="panel">
         <h2 className={review.status==='overdue'?'text-rose-300':review.status==='current'?'text-emerald-300':'text-amber-200'}>
@@ -46,7 +46,7 @@ export default function WeeklyReviews() {
         </div>}
         <Link className="my-5 inline-block font-semibold text-emerald-200 hover:underline" to="/medicines">Open medicine catalogue &rarr;</Link>
         {review.status!=='empty' && <form onSubmit={confirm}>
-          <fieldset disabled={busy} className="space-y-5 border-t border-white/10 pt-5" onChange={()=>setNotice('')}>
+          <fieldset disabled={busy} className="space-y-5 border-t border-white/10 pt-5">
             <p className="text-sm text-slate-300">Check the full catalogue and save any corrections before confirming. The next review will be due in seven days.</p>
             <label className="flex items-start gap-3"><input type="checkbox" className="size-5 shrink-0 accent-emerald-500" checked={stock} onChange={e=>setStock(e.target.checked)} required/>I verified all stock quantities.</label>
             <label className="flex items-start gap-3"><input type="checkbox" className="size-5 shrink-0 accent-emerald-500" checked={prices} onChange={e=>setPrices(e.target.checked)} required/>I verified purchase prices, selling prices and MRP.</label>
